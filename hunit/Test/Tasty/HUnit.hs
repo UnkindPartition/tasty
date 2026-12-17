@@ -65,7 +65,7 @@ import Test.Tasty.Providers
 import Test.Tasty.HUnit.Orig
 import Test.Tasty.HUnit.Steps
 
-import Data.CallStack (HasCallStack)
+import GHC.Stack (HasCallStack)
 import Control.Exception
 
 -- | Turn an 'Assertion' into a tasty test case

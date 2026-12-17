@@ -9,7 +9,7 @@ module Test.Tasty.HUnit.Orig where
 
 import qualified Control.Exception as E
 import Control.Monad
-import Data.CallStack
+import GHC.Stack (HasCallStack, SrcLoc(..), getCallStack, callStack)
 
 -- Interfaces
 -- ----------
@@ -40,7 +40,7 @@ assertFailure
 assertFailure msg = E.throwIO (HUnitFailure location msg)
   where
     location :: Maybe SrcLoc
-    location = case reverse callStack of
+    location = case reverse (getCallStack callStack) of
       (_, loc) : _ -> Just loc
       [] -> Nothing
 
