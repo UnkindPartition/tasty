@@ -1,6 +1,12 @@
 Changes
 =======
 
+Version 0.10.3
+--------------
+
+* Eliminate dependency on the `call-stack` package, use `base` instead
+  ([#489](https://github.com/UnkindPartition/tasty/pull/489)).
+
 Version 0.10.2
 --------------
 
