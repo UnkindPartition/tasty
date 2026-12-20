@@ -6,6 +6,8 @@ Version 0.12
 
 * Do not re-export TemplateHaskell functions
   `polyQuickCheck`, `polyVerboseCheck` and `monomorphic`.
+* Require QuickCheck >= 2.16; report progress via `withProgress`
+  instead of relying on QuickCheck's internal state.
 
 Version 0.11.1
 --------------
