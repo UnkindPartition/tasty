@@ -25,8 +25,6 @@ import Test.Tasty ( testGroup, Timeout(..) )
 import Test.Tasty.Providers
 import Test.Tasty.Options
 import qualified Test.QuickCheck as QC
-import qualified Test.QuickCheck.Property as QCP
-import qualified Test.QuickCheck.State as QC
 import Test.Tasty.Runners (formatMessage, emptyProgress)
 import Test.QuickCheck hiding -- for re-export
   ( quickCheck
@@ -275,23 +273,22 @@ quickCheck :: (Progress -> IO ())
            -> IO QC.Result
 quickCheck yieldProgress args
   = (.) (QC.quickCheckWithResult args)
-  $ QCP.callback
-  $ QCP.PostTest QCP.NotCounterexample
-  $ \st@QC.MkState {QC.maxSuccessTests, QC.numSuccessTests} _ ->
+  $ QC.withProgress
+  $ \tp@QC.TestProgress {QC.maxTests, QC.currentPassed} ->
     yieldProgress $
-      if QC.numTotTryShrinks st > 0 then
+      if QC.currentTotalShrinks tp > 0 then
         emptyProgress {
-            progressText = showShrinkCount st
+            progressText = showShrinkCount tp
           }
       else
         emptyProgress {
-            progressPercent = fromIntegral numSuccessTests / fromIntegral maxSuccessTests
+            progressPercent = fromIntegral currentPassed / fromIntegral maxTests
           }
 
 -- Based on 'QuickCheck.Test.failureSummaryAndReason'.
-showShrinkCount :: QC.State -> String
-showShrinkCount st = show (QC.numSuccessShrinks st) ++ " shrink" ++ plural
-  where plural = if QC.numSuccessShrinks st == 1 then "" else "s"
+showShrinkCount :: QC.TestProgress -> String
+showShrinkCount tp = show (QC.currentShrinks tp) ++ " shrink" ++ plural
+  where plural = if QC.currentShrinks tp == 1 then "" else "s"
 
 successful :: QC.Result -> Bool
 successful r =
